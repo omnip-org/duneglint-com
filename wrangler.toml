@@ -1,0 +1,10 @@
+name = "duneglint-com"
+main = "crates/duneglint-worker/build/index.js"
+compatibility_date = "2026-12-05"
+
+[build]
+command = "node scripts/build.mjs"
+watch_dir = ["crates/duneglint-app/src", "crates/duneglint-app/style", "crates/duneglint-app/assets", "crates/duneglint-api/src", "crates/duneglint-worker/src", "crates/duneglint-app/Cargo.toml", "crates/duneglint-api/Cargo.toml", "crates/duneglint-worker/Cargo.toml", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "scripts/build.mjs"]
+
+[assets]
+directory = "./target/site"

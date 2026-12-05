@@ -1,0 +1,20 @@
+[package]
+name = "duneglint-worker"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+publish = { workspace = true }
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+axum = { workspace = true }
+getrandom = { workspace = true, features = ["wasm_js"] }
+getrandom03 = { workspace = true, features = ["wasm_js"] }
+leptos = { workspace = true, features = ["ssr"] }
+leptos_axum = { workspace = true, features = ["wasm"] }
+leptos_meta = { workspace = true, features = ["ssr"] }
+tower-service = { workspace = true }
+app = { workspace = true, features = ["ssr"] }
+worker = { workspace = true, features = ["http", "axum", "d1"] }
