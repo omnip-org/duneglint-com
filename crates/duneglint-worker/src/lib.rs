@@ -1,7 +1,9 @@
-use std::sync::Arc;
-
 use app::App;
-use axum::{Extension, Router};
+use axum::{
+    Router,
+    http::{StatusCode, header},
+    response::IntoResponse,
+};
 use leptos::prelude::*;
 use leptos_axum::{LeptosRoutes, generate_route_list};
 use leptos_meta::MetaTags;
@@ -13,22 +15,46 @@ async fn fetch(
     env: worker::Env,
     _ctx: worker::Context,
 ) -> worker::Result<axum::http::Response<axum::body::Body>> {
-    let mut router = router(env);
+    let bindings = api::Bindings::new(env);
+
+    if req.uri().path().starts_with("/api/") {
+        let ip = req
+            .headers()
+            .get("CF-Connecting-IP")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("local");
+        let outcome = bindings.rate_limiter()?.limit(format!("api:{ip}")).await?;
+
+        if !outcome.success {
+            return Ok((
+                StatusCode::TOO_MANY_REQUESTS,
+                [(header::CACHE_CONTROL, "no-store")],
+                "Too many requests",
+            )
+                .into_response());
+        }
+    }
+
+    let mut router = router(bindings);
     Ok(router.call(req).await?)
 }
 
-fn router(env: worker::Env) -> Router {
+fn router(bindings: api::Bindings) -> Router {
     let conf = get_configuration(None).unwrap();
     let leptos_options = conf.leptos_options;
     let routes = generate_route_list(App);
 
     Router::new()
-        .leptos_routes(&leptos_options, routes, {
-            let leptos_options = leptos_options.clone();
-            move || shell(leptos_options.clone())
-        })
+        .leptos_routes_with_context(
+            &leptos_options,
+            routes,
+            move || provide_context(bindings.clone()),
+            {
+                let leptos_options = leptos_options.clone();
+                move || shell(leptos_options.clone())
+            },
+        )
         .with_state(leptos_options)
-        .layer(Extension(Arc::new(env)))
 }
 
 fn shell(options: LeptosOptions) -> impl IntoView {

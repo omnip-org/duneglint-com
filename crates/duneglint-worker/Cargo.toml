@@ -9,6 +9,7 @@ publish = { workspace = true }
 crate-type = ["cdylib"]
 
 [dependencies]
+api = { workspace = true }
 axum = { workspace = true }
 getrandom = { workspace = true, features = ["wasm_js"] }
 getrandom03 = { workspace = true, features = ["wasm_js"] }

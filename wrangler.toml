@@ -8,3 +8,17 @@ watch_dir = ["crates/duneglint-app/src", "crates/duneglint-app/style", "crates/d
 
 [assets]
 directory = "./target/site"
+
+[[d1_databases]]
+binding = "DB"
+
+[[r2_buckets]]
+binding = "BUCKET"
+
+[[kv_namespaces]]
+binding = "KV"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "2026120501"
+simple = { limit = 100, period = 60 }
