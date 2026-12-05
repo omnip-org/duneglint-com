@@ -1,4 +1,5 @@
-name = "duneglint-com"
+# The default environment is dev, including local `wrangler dev`.
+name = "duneglint-com-dev"
 main = "crates/duneglint-worker/build/index.js"
 compatibility_date = "2026-12-05"
 
@@ -21,4 +22,21 @@ binding = "KV"
 [[ratelimits]]
 name = "RATE_LIMITER"
 namespace_id = "2026120501"
+simple = { limit = 100, period = 60 }
+
+[env.release]
+name = "duneglint-com-release"
+
+[[env.release.d1_databases]]
+binding = "DB"
+
+[[env.release.r2_buckets]]
+binding = "BUCKET"
+
+[[env.release.kv_namespaces]]
+binding = "KV"
+
+[[env.release.ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "2026120502"
 simple = { limit = 100, period = 60 }
